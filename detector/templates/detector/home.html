@@ -1,0 +1,590 @@
+
+{% extends 'detector/base.html' %}
+{% load static %}
+
+{% block title %}TruthLens | AI News Intelligence{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+<section class="hero-section" id="home">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+
+            <div class="col-lg-7">
+                <span class="eyebrow">
+                    <i class="bi bi-stars"></i>
+                    INTELLIGENT NEWS ANALYSIS
+                </span>
+
+                <h1 class="hero-title">
+                    Don't Just Read the News.
+                    <span>Question It.</span>
+                </h1>
+
+                <p class="hero-description">
+                    In a world full of information, knowing what to trust
+                    matters. Analyze news articles with our machine-learning
+                    powered classification system.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="#analyzer" class="btn btn-gold btn-lg">
+                        Analyze News
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                    <a href="#how-it-works" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-play-circle me-2"></i>
+                        How It Works
+                    </a>
+                </div>
+
+                <p class="hero-note mt-4">
+                    <i class="bi bi-shield-check"></i>
+                    Think critically. Read responsibly.
+                </p>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-visual">
+                    <div class="visual-card">
+
+                        <div class="visual-card-top">
+                            <i class="bi bi-stars"></i>
+                            <span>TRUTHLENS AI</span>
+                            <span class="live-indicator"></span>
+                        </div>
+
+                        <div class="visual-shield">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+
+                        <h3>Think Before You Trust.</h3>
+
+                        <p>
+                            Analyze information.
+                            Understand patterns.
+                            Make informed decisions.
+                        </p>
+
+                        <div class="visual-divider"></div>
+
+                        <div class="visual-bottom">
+                            <span><i class="bi bi-cpu"></i> ML Powered</span>
+                            <span><i class="bi bi-lightning-charge"></i> Fast Analysis</span>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= TRUST STRIP ================= -->
+<section class="trust-strip">
+    <div class="container">
+        <div class="row text-center gy-3">
+
+            <div class="col-4">
+                <div class="trust-item">
+                    <i class="bi bi-cpu"></i>
+                    <span>Machine Learning</span>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="trust-item">
+                    <i class="bi bi-graph-up"></i>
+                    <span>Text Classification</span>
+                </div>
+            </div>
+
+            <div class="col-4">
+                <div class="trust-item">
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Responsible Analysis</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= NEWS ANALYZER ================= -->
+<section class="analyzer-section section-padding" id="analyzer">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-kicker">THE NEWS CHECKER</span>
+
+            <h2>
+                Let's Examine the
+                <span>Information.</span>
+            </h2>
+
+            <p>
+                Paste a news headline or article below and let our
+                machine-learning model analyze its text.
+            </p>
+        </div>
+
+        <div class="analyzer-card">
+
+            <div class="analyzer-card-header">
+                <div>
+                    <span class="analyzer-icon">
+                        <i class="bi bi-search"></i>
+                    </span>
+
+                    <div class="d-inline-block ms-2 align-middle">
+                        <h3>News Analyzer</h3>
+                        <p>Enter the article you want to examine.</p>
+                    </div>
+                </div>
+
+                <span class="model-badge">
+                    <i class="bi bi-cpu"></i> ML Model
+                </span>
+            </div>
+
+
+            <!-- DJANGO FORM -->
+            <form method="POST" id="newsForm">
+                {% csrf_token %}
+
+                <div class="textarea-wrapper">
+
+                    <label for="newsText" class="form-label">
+                        NEWS ARTICLE
+                    </label>
+
+                    <textarea
+                        id="newsText"
+                        name="news_text"
+                        class="form-control news-textarea"
+                        rows="8"
+                        maxlength="20000"
+                        placeholder="Paste your news article here..."
+                        required>{{ news_text|default:'' }}</textarea>
+
+                    <div class="textarea-footer">
+                        <span>
+                            <i class="bi bi-info-circle"></i>
+                            Minimum 20 characters
+                        </span>
+
+                        <span id="charCount">0 / 20000</span>
+                    </div>
+                </div>
+
+                <div id="clientMessage"
+                     class="client-message"
+                     role="alert"
+                     aria-live="polite">
+                </div>
+
+                <div class="analyzer-actions">
+
+                    <div class="utility-buttons">
+
+                        <button type="button"
+                                class="btn btn-outline-gold"
+                                id="sampleBtn">
+                            <i class="bi bi-magic me-2"></i>
+                            Try Sample
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-clear"
+                                id="clearBtn">
+                            <i class="bi bi-trash3 me-2"></i>
+                            Clear
+                        </button>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-gold analyze-button"
+                            id="analyzeBtn">
+
+                        <span class="button-text">
+                            <i class="bi bi-search me-2"></i>
+                            Analyze News
+                        </span>
+
+                    </button>
+
+                </div>
+            </form>
+
+
+            <!-- INPUT ERROR -->
+            {% if error %}
+            <div class="result-panel error-panel mt-4">
+                <div class="result-icon">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+
+                <div>
+                    <h4>Input Error</h4>
+                    <p>{{ error }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+
+            <!-- PREDICTION RESULT -->
+            {% if result %}
+            <div class="result-panel mt-4
+                {% if result == 'Real News' %}
+                    real-result
+                {% else %}
+                    fake-result
+                {% endif %}">
+
+                <div class="result-icon">
+                    {% if result == 'Real News' %}
+                        <i class="bi bi-check-circle"></i>
+                    {% else %}
+                        <i class="bi bi-exclamation-triangle"></i>
+                    {% endif %}
+                </div>
+
+                <div class="result-content">
+
+                    <span class="result-label">
+                        MODEL PREDICTION
+                    </span>
+
+                    <h3>{{ result }}</h3>
+
+                    <p>
+                        The model classified your submitted article as
+                        <strong>{{ result }}</strong>.
+                    </p>
+
+                    <div class="confidence-heading">
+                        <span>Model Confidence</span>
+                        <strong>{{ confidence }}%</strong>
+                    </div>
+
+                    <div class="progress confidence-progress">
+                        <div class="progress-bar"
+                             role="progressbar"
+                             style="width: {{ confidence|default:0 }}%;"
+                             aria-valuenow="{{ confidence|default:0 }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+
+                    <p class="result-disclaimer mt-3">
+                        <i class="bi bi-info-circle"></i>
+                        This is an ML model prediction, not independent
+                        verification of the news article.
+                    </p>
+
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="privacy-note">
+                <i class="bi bi-shield-check"></i>
+                Always verify important claims through reliable sources.
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= FEATURES SECTION ================= -->
+<section class="features-section section-padding" id="features">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-kicker">WHY TRUTHLENS?</span>
+
+            <h2>
+                Clarity in an Age of
+                <span>Information Overload.</span>
+            </h2>
+
+            <p>Helping users examine news text more thoughtfully.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+
+                    <h3>Machine Learning</h3>
+
+                    <p>
+                        Uses TF-IDF and Logistic Regression
+                        to classify submitted news articles.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-lightning-charge"></i>
+                    </div>
+
+                    <h3>Quick Analysis</h3>
+
+                    <p>
+                        Submit article text and receive a prediction
+                        from the trained machine-learning model.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+
+                    <h3>Model Insights</h3>
+
+                    <p>
+                        View the predicted category and model
+                        confidence percentage.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="how-section section-padding" id="how-it-works">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-kicker">SIMPLE PROCESS</span>
+
+            <h2>How <span>TruthLens</span> Works</h2>
+
+            <p>Three simple steps to examine news articles.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-number">01</span>
+                    <i class="bi bi-file-earmark-text step-icon"></i>
+
+                    <h3>Paste the News</h3>
+
+                    <p>
+                        Enter a headline or article into the analyzer.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-number">02</span>
+                    <i class="bi bi-cpu step-icon"></i>
+
+                    <h3>Model Analysis</h3>
+
+                    <p>
+                        Text is processed and passed to the trained ML pipeline.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-number">03</span>
+                    <i class="bi bi-clipboard-data step-icon"></i>
+
+                    <h3>View Prediction</h3>
+
+                    <p>
+                        See the predicted category and model confidence.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final-cta">
+    <div class="container text-center">
+
+        <span class="section-kicker">STAY INFORMED</span>
+
+        <h2>
+            Read with Curiosity.
+            <span>Think with Clarity.</span>
+        </h2>
+
+        <p>Every claim deserves thoughtful examination.</p>
+
+        <a href="#analyzer" class="btn btn-gold btn-lg">
+            Start Analyzing
+            <i class="bi bi-arrow-up-right ms-2"></i>
+        </a>
+
+    </div>
+</section>
+
+
+<!-- ================= ABOUT DEVELOPER ================= -->
+<section class="about-section" id="about">
+    <div class="about-container">
+
+        <div class="about-image">
+            <img src="{% static 'detector/images/akanksha.jpg' %}"
+                 alt="Akanksha Mishra">
+        </div>
+
+        <div class="about-content">
+
+            <span class="about-label">ABOUT THE DEVELOPER</span>
+
+            <h2>Hi, I'm <span>Akanksha Mishra</span></h2>
+
+            <h3>Aspiring Data Scientist | BCA Student</h3>
+
+            <p>
+                I am a BCA student at Indira Gandhi National Open University
+                (IGNOU), passionate about Data Science, Machine Learning,
+                Python and Artificial Intelligence.
+            </p>
+
+            <p>
+                I created TruthLens as a Fake News Detection project
+                to explore how machine learning can help identify
+                potentially misleading news content.
+            </p>
+
+            <div class="about-details">
+
+                <p>
+                    <strong>Education:</strong> BCA, IGNOU
+                </p>
+
+                <p>
+                    <strong>Interest:</strong> Data Science & Machine Learning
+                </p>
+
+                <p>
+                    <strong>Phone:</strong> 8181084919
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <a href="mailto:nehamis2511@gmail.com">
+                        nehamis2511@gmail.com
+                    </a>
+                </p>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= ANALYZER JAVASCRIPT ================= -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const newsForm = document.getElementById("newsForm");
+    const newsText = document.getElementById("newsText");
+    const charCount = document.getElementById("charCount");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const clientMessage = document.getElementById("clientMessage");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+
+    if (!newsForm || !newsText) return;
+
+    const sampleArticle =
+        "Scientists have announced a new research initiative to study climate change and its impact on global weather patterns. The research team will analyze environmental data collected from multiple regions.";
+
+    function updateCharacterCount() {
+        charCount.textContent =
+            newsText.value.length + " / 20000";
+    }
+
+    function showMessage(message) {
+        clientMessage.textContent = message;
+        clientMessage.style.display = "block";
+    }
+
+    function hideMessage() {
+        clientMessage.textContent = "";
+        clientMessage.style.display = "none";
+    }
+
+    updateCharacterCount();
+
+    newsText.addEventListener("input", function () {
+        updateCharacterCount();
+        hideMessage();
+    });
+
+    sampleBtn.addEventListener("click", function () {
+        newsText.value = sampleArticle;
+        updateCharacterCount();
+        hideMessage();
+        newsText.focus();
+    });
+
+    clearBtn.addEventListener("click", function () {
+        newsText.value = "";
+        updateCharacterCount();
+        hideMessage();
+        newsText.focus();
+    });
+
+    newsForm.addEventListener("submit", function (event) {
+
+        const article = newsText.value.trim();
+
+        if (article.length < 20) {
+            event.preventDefault();
+            showMessage("Please enter at least 20 characters.");
+            newsText.focus();
+            return;
+        }
+
+        if (article.length > 20000) {
+            event.preventDefault();
+            showMessage("Article cannot exceed 20,000 characters.");
+            return;
+        }
+
+        hideMessage();
+
+        analyzeBtn.disabled = true;
+        analyzeBtn.querySelector(".button-text").innerHTML =
+            '<span class="spinner-border spinner-border-sm me-2"></span> Analyzing...';
+
+    });
+
+});
+</script>
+
+{% endblock %}

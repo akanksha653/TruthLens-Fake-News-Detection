@@ -1,0 +1,160 @@
+
+{% extends 'detector/base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Prediction History</h2>
+            <p class="text-muted">Your previously analyzed news articles.</p>
+        </div>
+
+        <form method="POST" action="{% url 'clear_history' %}"
+              onsubmit="return confirm('Delete all prediction history?');">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger">
+                Clear All
+            </button>
+        </form>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+
+    <form method="GET" class="row g-2 mb-4">
+
+        <div class="col-md-7">
+            <input
+                type="text"
+                name="q"
+                class="form-control"
+                placeholder="Search news text..."
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <div class="col-md-3">
+            <select name="filter" class="form-select">
+                <option value="ALL"
+                    {% if selected_filter == 'ALL' %}selected{% endif %}>
+                    All predictions
+                </option>
+
+                <option value="REAL"
+                    {% if selected_filter == 'REAL' %}selected{% endif %}>
+                    REAL
+                </option>
+
+                <option value="FAKE"
+                    {% if selected_filter == 'FAKE' %}selected{% endif %}>
+                    FAKE
+                </option>
+
+                <option value="UNVERIFIED"
+                    {% if selected_filter == 'UNVERIFIED' %}selected{% endif %}>
+                    UNVERIFIED
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-success w-100">
+                Search
+            </button>
+        </div>
+
+    </form>
+
+
+    <!-- HISTORY TABLE -->
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>News Text</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+
+                        <td>
+                            {{ record.created_at|date:"d M Y H:i" }}
+                        </td>
+
+                        <td>
+                            {{ record.news_text|truncatechars:65 }}
+                        </td>
+
+                        <td>
+                            <span class="badge
+                                {% if record.prediction == 'REAL' %}
+                                    bg-success
+                                {% elif record.prediction == 'FAKE' %}
+                                    bg-danger
+                                {% else %}
+                                    bg-warning text-dark
+                                {% endif %}
+                            ">
+                                {{ record.prediction }}
+                            </span>
+                        </td>
+
+                        <td>{{ record.confidence }}%</td>
+
+                        <td>
+                            <a
+                                href="{% url 'history_detail' record.prediction_id %}"
+                                class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{% url 'delete_history' record.prediction_id %}"
+                                class="d-inline"
+                                onsubmit="return confirm('Delete this record?');">
+
+                                {% csrf_token %}
+
+                                <button class="btn btn-sm btn-outline-danger">
+                                    Delete
+                                </button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            No prediction history found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

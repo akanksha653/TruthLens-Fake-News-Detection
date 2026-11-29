@@ -1,0 +1,166 @@
+urls------>
+
+from django.urls import path
+from . import views
+
+urlpatterns = [
+
+    # Public homepage
+    path('', views.home, name='home'),
+
+    # Authentication
+    path('register/', views.register_view, name='register'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+
+    # User dashboard
+    path('dashboard/', views.dashboard, name='dashboard'),
+
+    # Prediction history
+    path('history/', views.history, name='history'),
+
+    path(
+        'history/<uuid:prediction_id>/',
+        views.history_detail,
+        name='history_detail'
+    ),
+
+    path(
+        'history/delete/<uuid:prediction_id>/',
+        views.delete_history,
+        name='delete_history'
+    ),
+
+    path(
+        'history/clear/',
+        views.clear_history,
+        name='clear_history'
+    ),
+
+    # Model evaluation
+    path('evaluation/', views.evaluation, name='evaluation'),
+
+    # User profile
+    path('profile/', views.profile, name='profile'),
+]
+ 
+ view.py-------->
+
+# ==========================================
+# 1. HOME
+# ==========================================
+
+def home(request):
+    return render(request, 'home.html')
+
+
+# ==========================================
+# 2. REGISTER
+# ==========================================
+
+def register_view(request):
+
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+
+            messages.success(
+                request,
+                'Registration successful!'
+            )
+
+            return redirect('dashboard')
+
+    else:
+        form = RegisterForm()
+
+    return render(
+        request,
+        'register.html',
+        {'form': form}
+    )
+
+
+# ==========================================
+# 3. LOGIN
+# ==========================================
+
+def login_view(request):
+
+    if request.method == 'POST':
+        form = AuthenticationForm(
+            request,
+            data=request.POST
+        )
+
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+
+            return redirect('dashboard')
+
+    else:
+        form = AuthenticationForm()
+
+    return render(
+        request,
+        'login.html',
+        {'form': form}
+    )
+
+
+# ==========================================
+# 4. LOGOUT
+# ==========================================
+
+@login_required
+def logout_view(request):
+
+    logout(request)
+
+    messages.success(
+        request,
+        'You have been logged out successfully.'
+    )
+
+    return redirect('home')
+
+
+# ==========================================
+# 5. DASHBOARD
+# ==========================================
+
+@login_required
+def dashboard(request):
+
+    records = PredictionHistory.objects.filter(
+        user=request.user
+    ).order_by('-created_at')
+
+    context = {
+        'records': records,
+        'total_predictions': records.count(),
+    }
+
+    return render(
+        request,
+        'detector/dashboard.html',
+        context
+    )
+
+
+# ==========================================
+# 6. USER PROFILE
+# ==========================================
+
+@login_required
+def profile(request):
+
+    return render(
+        request,
+        'detector/profile.html',
+        {'user': request.user}
+    )

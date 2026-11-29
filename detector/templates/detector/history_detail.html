@@ -1,0 +1,64 @@
+
+{% extends 'detector/base.html' %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow-sm p-4">
+
+        <h2>Prediction Details</h2>
+
+        <hr>
+
+        <p>
+            <strong>Prediction ID:</strong>
+            {{ record.prediction_id }}
+        </p>
+
+        <p>
+            <strong>Date:</strong>
+            {{ record.created_at }}
+        </p>
+
+        <h5>Submitted News</h5>
+
+        <div class="p-3 bg-light rounded">
+            {{ record.news_text }}
+        </div>
+
+        <h4 class="mt-4">
+            Prediction:
+            {{ record.prediction }}
+        </h4>
+
+        <p>
+            Confidence: {{ record.confidence }}%
+        </p>
+
+        <p>
+            REAL Probability: {{ record.real_probability }}%
+        </p>
+
+        <p>
+            FAKE Probability: {{ record.fake_probability }}%
+        </p>
+
+        <h5 class="mt-3">Influential Words</h5>
+
+        {% for word in record.influential_words %}
+            <span class="badge bg-secondary">{{ word }}</span>
+        {% empty %}
+            <p>No influential words available.</p>
+        {% endfor %}
+
+        <a href="{% url 'history' %}"
+           class="btn btn-secondary mt-4">
+            Back to History
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
